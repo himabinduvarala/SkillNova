@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Skill Assessment | SkillNova</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+</head>
+
+<body class="quiz-page">
+
+<!-- ================= NAVBAR ================= -->
+
+<nav class="navbar">
+
+    <div class="logo">
+        Skill<span>Nova</span>
+    </div>
+
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="assessment.html">Skill Assessment</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="about.html">About</a>
+    </div>
+
+</nav>
+
+
+<!-- ================= QUIZ HEADER ================= -->
+
+<section class="quiz-header">
+
+    <h1>Skill Assessment</h1>
+
+    <p>
+        Test your knowledge across 10 important career skills.
+        Each skill contains 3 questions with weighted scoring.
+    </p>
+
+</section>
+
+
+<!-- ================= QUIZ CONTAINER ================= -->
+
+<div class="quiz-container">
+
+    <!-- Progress -->
+
+    <div class="quiz-progress">
+
+        <div class="progress-top">
+
+            <span id="questionNumber">
+                Question 1 of 30
+            </span>
+
+            <span id="skillName">
+                Python
+            </span>
+
+        </div>
+
+        <div class="progress-bar">
+
+            <div id="progressFill"></div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Question -->
+
+    <div class="question-card">
+
+        <div class="question-meta">
+
+            <span id="difficulty" class="difficulty easy">
+                EASY • 2 MARKS
+            </span>
+
+        </div>
+
+        <h2 id="questionText">
+            Question goes here
+        </h2>
+
+
+        <!-- Options -->
+
+        <div id="optionsContainer" class="options-container">
+        </div>
+
+
+        <!-- Navigation -->
+
+        <div class="quiz-navigation">
+
+            <button
+                type="button"
+                id="previousBtn"
+                class="quiz-btn secondary-btn">
+                ← Previous
+            </button>
+
+            <button
+                type="button"
+                id="nextBtn"
+                class="quiz-btn primary-btn">
+                Next →
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- ================= JAVASCRIPT ================= -->
+
+<script>
+
+const questions = [
+
+    /* =====================================================
+       PYTHON
+    ===================================================== */
+
+    {
+        skill: "Python",
+        difficulty: "Easy",
+        marks: 2,
+        question: "Which keyword is used to define a function in Python?",
+        options: ["function", "def", "fun", "define"],
+        answer: 1
+    },
+
+    {
+        skill: "Python",
+        difficulty: "Medium",
+        marks: 3,
+        question: "What is the output of: print(len([10, 20, 30]))?",
+        options: ["2", "3", "4", "30"],
+        answer: 1
+    },
+
+    {
+        skill: "Python",
+        difficulty: "Hard",
+        marks: 5,
+        question: "Which Python data structure stores key-value pairs?",
+        options: ["List", "Tuple", "Dictionary", "Set"],
+        answer: 2
+    },
+
+
+    /* =====================================================
+       SQL & DATABASES
+    ===================================================== */
+
+    {
+        skill: "SQL & Databases",
+        difficulty: "Easy",
+        marks: 2,
+        question: "Which SQL command is used to retrieve data from a table?",
+        options: ["GET", "SELECT", "FETCH", "READ"],
+        answer: 1
+    },
+
+    {
+        skill: "SQL & Databases",
+        difficulty: "Medium",
+        marks: 3,
+        question: "Which clause is used to filter rows in SQL?",
+        options: ["ORDER BY", "GROUP BY", "WHERE", "SORT BY"],
+        answer: 2
+    },
+
+    {
+        skill: "SQL & Databases",
+        difficulty: "Hard",
+        marks: 5,
+        question: "Which normal form removes partial dependency?",
+        options: ["1NF", "2NF", "3NF", "BCNF"],
+        answer: 1
+    },
+
+
+    /* =====================================================
+       DATA STRUCTURES & ALGORITHMS
+    ===================================================== */
+
+    {
+        skill: "Data Structures & Algorithms",
+        difficulty: "Easy",
+        marks: 2,
+        question: "Which data structure follows FIFO?",
+        options: ["Stack", "Queue", "Tree", "Graph"],
+        answer: 1
+    },
+
+    {
+        skill: "Data Structures & Algorithms",
+        difficulty: "Medium",
+        marks: 3,
+        question: "What is the time complexity of binary search on a sorted array?",
+        options: ["O(n)", "O(log n)", "O(n²)", "O(1)"],
+        answer: 1
+    },
+
+    {
+        skill: "Data Structures & Algorithms",
+        difficulty: "Hard",
+        marks: 5,
+        question: "Which traversal of a Binary Search Tree produces sorted order?",
+        options: ["Preorder", "Postorder", "Inorder", "Level order"],
+        answer: 2
+    },
+
+
+    /* =====================================================
+       DATA ANALYSIS
+    ===================================================== */
+
+    {
+        skill: "Data Analysis",
+        difficulty: "Easy",
+        marks: 2,
+        question: "Which value represents the average of a dataset?",
+        options: ["Mean", "Mode", "Range", "Median only"],
+        answer: 0
+    },
+
+    {
+        skill: "Data Analysis",
+        difficulty: "Medium",
+        marks: 3,
+        question: "Which Python library is commonly used for data manipulation?",
+        options: ["Pandas", "Flask", "Django", "Tkinter"],
+        answer: 0
+    },
+
+    {
+        skill: "Data Analysis",
+        difficulty: "Hard",
+        marks: 5,
+        question: "Which visualization is commonly used to identify the relationship between two numerical variables?",
+        options: ["Pie chart", "Scatter plot", "Single bar", "Table"],
+        answer: 1
+    },
+
+
+    /* =====================================================
+       MACHINE LEARNING
+    ===================================================== */
+
+    {
+        skill: "Machine Learning",
+        difficulty: "Easy",
+        marks: 2,
+        question: "Which of the following is a supervised learning algorithm?",
+        options: ["Linear Regression", "K-Means", "PCA", "Apriori"],
+        answer: 0
+    },
+
+    {
+        skill: "Machine Learning",
+        difficulty: "Medium",
+        marks: 3,
+        question: "What is overfitting?",
+        options: [
+            "Model performs poorly on training data",
+            "Model performs well on training data but poorly on unseen data",
+            "Model has no features",
+            "Model always predicts the same value"
+        ],
+        answer: 1
+    },
+
+    {
+        skill: "Machine Learning",
+        difficulty: "Hard",
+        marks: 5,
+        question: "Which technique is commonly used to reduce overfitting?",
+        options: [
+            "Increasing model complexity without limit",
+            "Regularization",
+            "Removing all training data",
+            "Using only one sample"
+        ],
+        answer: 1
+    },
+
+
+    /* =====================================================
+       COMMUNICATION
+    ===================================================== */
+
+    {
+        skill: "Communication",
+        difficulty: "Easy",
+        marks: 2,
+        question: "Which is an important part of effective communication?",
+        options: [
+            "Active listening",
+            "Interrupting frequently",
+            "Ignoring feedback",
+            "Speaking without clarity"
+        ],
+        answer: 0
+    },
+
+    {
+        skill: "Communication",
+        difficulty: "Medium",
+        marks: 3,
+        question: "What should you do when explaining a technical topic to a non-technical person?",
+        options: [
+            "Use as much technical jargon as possible",
+            "Explain using simple and clear language",
+            "Avoid explaining the topic",
+            "Only provide code"
+        ],
+        answer: 1
+    },
+
+    {
+        skill: "Communication",
+        difficulty: "Hard",
+        marks: 5,
+        question: "During a disagreement in a team, which approach is most appropriate?",
+        options: [
+            "Ignore everyone's opinion",
+            "Focus on the problem and listen to different viewpoints",
+            "End the discussion immediately",
+            "Blame the other person"
+        ],
+        answer: 1
+    },
+
+
+    /* =====================================================
+       APTITUDE
+    ===================================================== */
+
+    {
+        skill: "Aptitude",
+        difficulty: "Easy",
+        marks: 2,
+        question: "What is 20% of 100?",
+        options: ["10", "20", "25", "50"],
+        answer: 1
+    },
+
+    {
+        skill: "Aptitude",
+        difficulty: "Medium",
+        marks: 3,
+        question: "If a product costs ₹500 and has a 10% discount, what is the selling price?",
+        options: ["₹450", "₹460", "₹490", "₹550"],
+        answer: 0
+    },
+
+    {
+        skill: "Aptitude",
+        difficulty: "Hard",
+        marks: 5,
+        question: "A train travels 120 km in 2 hours. What is its average speed?",
+        options: ["40 km/h", "50 km/h", "60 km/h", "80 km/h"],
+        answer: 2
+    },
+
+
+    /* =====================================================
+       PROBLEM SOLVING
+    ===================================================== */
+
+    {
+        skill: "Problem Solving",
+        difficulty: "Easy",
+        marks: 2,
+        question: "What is the first step when solving a programming problem?",
+        options: [
+            "Understand the problem",
+            "Write random code",
+            "Skip the requirements",
+            "Choose a programming language immediately"
+        ],
+        answer: 0
+    },
+
+    {
+        skill: "Problem Solving",
+        difficulty: "Medium",
+        marks: 3,
+        question: "Which approach breaks a large problem into smaller manageable parts?",
+        options: [
+            "Random guessing",
+            "Decomposition",
+            "Ignoring the problem",
+            "Duplication"
+        ],
+        answer: 1
+    },
+
+    {
+        skill: "Problem Solving",
+        difficulty: "Hard",
+        marks: 5,
+        question: "When a solution fails for some inputs, what should you generally do first?",
+        options: [
+            "Delete the entire project",
+            "Analyze the failing cases and identify the cause",
+            "Ignore the failed cases",
+            "Change the programming language"
+        ],
+        answer: 1
+    },
+
+
+    /* =====================================================
+       INTERVIEW SKILLS
+    ===================================================== */
+
+    {
+        skill: "Interview Skills",
+        difficulty: "Easy",
+        marks: 2,
+        question: "What should you do before attending a technical interview?",
+        options: [
+            "Research the company and role",
+            "Avoid preparing",
+            "Memorize random answers",
+            "Ignore the job description"
+        ],
+        answer: 0
+    },
+
+    {
+        skill: "Interview Skills",
+        difficulty: "Medium",
+        marks: 3,
+        question: "If you do not know an interview answer, what is the best approach?",
+        options: [
+            "Pretend to know it",
+            "Give an honest response and explain your reasoning if possible",
+            "Leave the interview",
+            "Change the topic immediately"
+        ],
+        answer: 1
+    },
+
+    {
+        skill: "Interview Skills",
+        difficulty: "Hard",
+        marks: 5,
+        question: "When explaining a project in an interview, what should you emphasize?",
+        options: [
+            "Only the project title",
+            "Only the technologies",
+            "Your role, problem, approach, contribution, and outcome",
+            "Only the number of files"
+        ],
+        answer: 2
+    },
+
+
+    /* =====================================================
+       GIT & GITHUB
+    ===================================================== */
+
+    {
+        skill: "Git & GitHub",
+        difficulty: "Easy",
+        marks: 2,
+        question: "Which command is used to create a Git repository in a folder?",
+        options: [
+            "git start",
+            "git init",
+            "git create",
+            "git new"
+        ],
+        answer: 1
+    },
+
+    {
+        skill: "Git & GitHub",
+        difficulty: "Medium",
+        marks: 3,
+        question: "Which Git command records changes in the local repository?",
+        options: [
+            "git commit",
+            "git upload",
+            "git record",
+            "git save"
+        ],
+        answer: 0
+    },
+
+    {
+        skill: "Git & GitHub",
+        difficulty: "Hard",
+        marks: 5,
+        question: "What is the purpose of a Git branch?",
+        options: [
+            "To delete the repository",
+            "To work on changes independently from another line of development",
+            "To increase file size",
+            "To replace GitHub"
+        ],
+        answer: 1
+    }
+
+];
+
+
+/* =====================================================
+   QUIZ VARIABLES
+===================================================== */
+
+let currentQuestion = 0;
+
+let userAnswers = new Array(questions.length).fill(null);
+
+
+/* =====================================================
+   HTML ELEMENTS
+===================================================== */
+
+const questionNumber =
+    document.getElementById("questionNumber");
+
+const skillName =
+    document.getElementById("skillName");
+
+const difficulty =
+    document.getElementById("difficulty");
+
+const questionText =
+    document.getElementById("questionText");
+
+const optionsContainer =
+    document.getElementById("optionsContainer");
+
+const progressFill =
+    document.getElementById("progressFill");
+
+const previousBtn =
+    document.getElementById("previousBtn");
+
+const nextBtn =
+    document.getElementById("nextBtn");
+
+
+/* =====================================================
+   SHOW QUESTION
+===================================================== */
+
+function showQuestion() {
+
+    const question = questions[currentQuestion];
+
+    questionNumber.textContent =
+        `Question ${currentQuestion + 1} of ${questions.length}`;
+
+    skillName.textContent =
+        question.skill;
+
+    difficulty.textContent =
+        `${question.difficulty.toUpperCase()} • ${question.marks} MARKS`;
+
+    difficulty.className =
+        "difficulty " + question.difficulty.toLowerCase();
+
+    questionText.textContent =
+        question.question;
+
+
+    /* Progress */
+
+    const progress =
+        ((currentQuestion + 1) / questions.length) * 100;
+
+    progressFill.style.width =
+        progress + "%";
+
+
+    /* Clear options */
+
+    optionsContainer.innerHTML = "";
+
+
+    /* Create options */
+
+    question.options.forEach((option, index) => {
+
+        const optionLabel =
+            document.createElement("label");
+
+        optionLabel.className =
+            "option";
+
+
+        if (userAnswers[currentQuestion] === index) {
+            optionLabel.classList.add("selected");
+        }
+
+
+        optionLabel.innerHTML = `
+
+            <input
+                type="radio"
+                name="answer"
+                value="${index}"
+                ${userAnswers[currentQuestion] === index ? "checked" : ""}
+            >
+
+            <span class="option-number">
+                ${String.fromCharCode(65 + index)}
+            </span>
+
+            <span class="option-text">
+                ${option}
+            </span>
+
+        `;
+
+
+        const radio =
+            optionLabel.querySelector("input");
+
+
+        radio.addEventListener("change", () => {
+
+            userAnswers[currentQuestion] =
+                Number(radio.value);
+
+            document
+                .querySelectorAll(".option")
+                .forEach(option => {
+                    option.classList.remove("selected");
+                });
+
+            optionLabel.classList.add("selected");
+
+        });
+
+
+        optionsContainer.appendChild(optionLabel);
+
+    });
+
+
+    /* Previous button */
+
+    if (currentQuestion === 0) {
+
+        previousBtn.disabled = true;
+
+    } else {
+
+        previousBtn.disabled = false;
+
+    }
+
+
+    /* Next button */
+
+    if (currentQuestion === questions.length - 1) {
+
+        nextBtn.textContent =
+            "Finish Assessment ✓";
+
+    } else {
+
+        nextBtn.textContent =
+            "Next →";
+
+    }
+
+}
+
+
+/* =====================================================
+   NEXT BUTTON
+===================================================== */
+
+nextBtn.addEventListener("click", () => {
+
+    /* Make sure answer is selected */
+
+    if (userAnswers[currentQuestion] === null) {
+
+        alert("Please select an answer before continuing.");
+
+        return;
+
+    }
+
+
+    /* Move to next question */
+
+    if (currentQuestion < questions.length - 1) {
+
+        currentQuestion++;
+
+        showQuestion();
+
+    } else {
+
+        finishAssessment();
+
+    }
+
+});
+
+
+/* =====================================================
+   PREVIOUS BUTTON
+===================================================== */
+
+previousBtn.addEventListener("click", () => {
+
+    if (currentQuestion > 0) {
+
+        currentQuestion--;
+
+        showQuestion();
+
+    }
+
+});
+
+
+/* =====================================================
+   FINISH ASSESSMENT
+===================================================== */
+
+function finishAssessment() {
+
+    const scores = {
+
+        "Python": 0,
+
+        "SQL & Databases": 0,
+
+        "Data Structures & Algorithms": 0,
+
+        "Data Analysis": 0,
+
+        "Machine Learning": 0,
+
+        "Communication": 0,
+
+        "Aptitude": 0,
+
+        "Problem Solving": 0,
+
+        "Interview Skills": 0,
+
+        "Git & GitHub": 0
+
+    };
+
+
+    /* Calculate weighted score */
+
+    questions.forEach((question, index) => {
+
+        const selectedAnswer =
+            userAnswers[index];
+
+        if (selectedAnswer === question.answer) {
+
+            scores[question.skill] +=
+                question.marks;
+
+        }
+
+    });
+
+
+    /* Save results */
+
+    localStorage.setItem(
+        "skillNovaSkills",
+        JSON.stringify(scores)
+    );
+
+
+    /* Save detailed answers */
+
+    localStorage.setItem(
+        "skillNovaAnswers",
+        JSON.stringify(userAnswers)
+    );
+
+
+    /* Save completion status */
+
+    localStorage.setItem(
+        "skillNovaAssessmentCompleted",
+        "true"
+    );
+
+
+    /* Go to results */
+
+    window.location.href =
+        "results.html";
+
+}
+
+
+/* =====================================================
+   START QUIZ
+===================================================== */
+
+showQuestion();
+
+</script>
+
+</body>
+</html>

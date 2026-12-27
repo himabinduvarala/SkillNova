@@ -1,0 +1,1168 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Dashboard - SkillNova</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+</head>
+
+
+<body>
+
+
+    <!-- ================= NAVBAR ================= -->
+
+    <nav class="navbar">
+
+        <h2>SkillNova</h2>
+
+        <ul>
+
+            <li>
+                <a href="index.html">Home</a>
+            </li>
+
+            <li>
+                <a href="assessment.html">Assessment</a>
+            </li>
+
+            <li>
+                <a href="dashboard.html">Dashboard</a>
+            </li>
+
+            <li>
+                <a href="about.html">About</a>
+            </li>
+
+        </ul>
+
+    </nav>
+
+
+
+    <!-- ================= DASHBOARD ================= -->
+
+    <main class="dashboard-container">
+
+
+        <h1>Skill Dashboard</h1>
+
+        <p>
+            Analyze your current skills and identify the areas that need improvement.
+        </p>
+
+
+
+        <!-- ================= STAT CARDS ================= -->
+
+        <section class="stats">
+
+
+            <div class="stat-card">
+
+                <h3>Overall Skill Score</h3>
+
+                <h2 id="overallScore">0%</h2>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <h3>Strongest Skill</h3>
+
+                <h2 id="strongestSkill">-</h2>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <h3>Priority Skill Gap</h3>
+
+                <h2 id="prioritySkill">-</h2>
+
+            </div>
+
+
+        </section>
+
+
+
+        <!-- ================= CHART ================= -->
+
+        <section class="dashboard-card">
+
+            <h2>Current vs Expected Skills</h2>
+
+            <div class="chart-container">
+
+                <canvas id="skillChart"></canvas>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- ================= SKILL BREAKDOWN ================= -->
+
+        <section class="dashboard-card">
+
+            <h2>Skill Breakdown</h2>
+
+            <div id="skillBreakdown"></div>
+
+        </section>
+
+
+
+        <!-- ================= RECOMMENDATIONS ================= -->
+
+        <section class="dashboard-card">
+
+            <h2>Personalized Recommendations</h2>
+
+            <div id="recommendations"></div>
+
+        </section>
+
+
+
+        <!-- ================= DOWNLOAD PDF ================= -->
+
+        <button
+            type="button"
+            class="print-btn"
+            id="downloadPdfButton">
+
+            Download PDF Report
+
+        </button>
+
+
+    </main>
+
+
+
+    <!-- ================= JAVASCRIPT ================= -->
+
+    <script>
+
+
+        /* =====================================================
+           GET ASSESSMENT DATA
+           ===================================================== */
+
+        const storedSkills =
+            localStorage.getItem("skillNovaSkills");
+
+
+        /*
+         * If the student has not completed the assessment,
+         * do not show fake/demo scores.
+         */
+
+        if (!storedSkills) {
+
+            window.location.href = "assessment.html";
+
+        }
+
+
+        /* =====================================================
+           READ STORED DATA
+           ===================================================== */
+
+        let skills = null;
+
+
+        try {
+
+            skills = JSON.parse(storedSkills);
+
+        }
+
+        catch (error) {
+
+            localStorage.removeItem("skillNovaSkills");
+
+            localStorage.removeItem("skillNovaAssessmentCompleted");
+
+            window.location.href = "assessment.html";
+
+        }
+
+
+
+        /* =====================================================
+           REQUIRED SKILLS
+           ===================================================== */
+
+        const requiredSkills = [
+
+            "Python",
+
+            "SQL & Databases",
+
+            "Data Structures & Algorithms",
+
+            "Data Analysis",
+
+            "Machine Learning",
+
+            "Communication",
+
+            "Aptitude",
+
+            "Problem Solving",
+
+            "Interview Skills",
+
+            "Git & GitHub"
+
+        ];
+
+
+
+        /* =====================================================
+           VALIDATE DATA
+           ===================================================== */
+
+        const validSkills =
+            skills &&
+            requiredSkills.every(function (skill) {
+
+                return (
+                    Object.prototype.hasOwnProperty.call(
+                        skills,
+                        skill
+                    )
+                    &&
+                    typeof skills[skill] === "number"
+                );
+
+            });
+
+
+        if (!validSkills) {
+
+            localStorage.removeItem("skillNovaSkills");
+
+            localStorage.removeItem("skillNovaAssessmentCompleted");
+
+            window.location.href = "assessment.html";
+
+        }
+
+
+
+        /* =====================================================
+           SKILL DATA
+           ===================================================== */
+
+        const skillNames =
+            requiredSkills;
+
+
+        const currentScores =
+            skillNames.map(function (skill) {
+
+                return Math.max(
+                    0,
+                    Math.min(
+                        10,
+                        Number(skills[skill])
+                    )
+                );
+
+            });
+
+
+        const expectedScores =
+            skillNames.map(function () {
+
+                return 10;
+
+            });
+
+
+
+        /* =====================================================
+           OVERALL SCORE
+           ===================================================== */
+
+        const totalScore =
+            currentScores.reduce(
+                function (total, score) {
+
+                    return total + score;
+
+                },
+                0
+            );
+
+
+        /*
+         * There are 10 skills.
+         * Each skill is out of 10.
+         * Maximum total = 100.
+         */
+
+        const overallPercentage =
+            Math.round(totalScore);
+
+
+        document.getElementById("overallScore").textContent =
+            overallPercentage + "%";
+
+
+
+        /* =====================================================
+           STRONGEST SKILL
+           ===================================================== */
+
+        let strongestIndex = 0;
+
+
+        for (
+            let i = 1;
+            i < currentScores.length;
+            i++
+        ) {
+
+            if (
+                currentScores[i] >
+                currentScores[strongestIndex]
+            ) {
+
+                strongestIndex = i;
+
+            }
+
+        }
+
+
+        const strongestSkill =
+            skillNames[strongestIndex];
+
+
+        document.getElementById("strongestSkill").textContent =
+            strongestSkill;
+
+
+
+        /* =====================================================
+           PRIORITY SKILL GAP
+           ===================================================== */
+
+        let priorityIndex = 0;
+
+
+        for (
+            let i = 1;
+            i < currentScores.length;
+            i++
+        ) {
+
+            if (
+                currentScores[i] <
+                currentScores[priorityIndex]
+            ) {
+
+                priorityIndex = i;
+
+            }
+
+        }
+
+
+        const prioritySkill =
+            skillNames[priorityIndex];
+
+
+        document.getElementById("prioritySkill").textContent =
+            prioritySkill;
+
+
+
+        /* =====================================================
+           CHART
+           ===================================================== */
+
+        const chartElement =
+            document.getElementById("skillChart");
+
+
+        new Chart(chartElement, {
+
+            type: "bar",
+
+            data: {
+
+                labels: skillNames,
+
+                datasets: [
+
+                    {
+
+                        label: "Current Skill",
+
+                        data: currentScores,
+
+                        backgroundColor: "#0b6efd"
+
+                    },
+
+                    {
+
+                        label: "Expected Skill",
+
+                        data: expectedScores,
+
+                        backgroundColor: "#b9c9df"
+
+                    }
+
+                ]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                maintainAspectRatio: false,
+
+                scales: {
+
+                    y: {
+
+                        beginAtZero: true,
+
+                        max: 10,
+
+                        ticks: {
+
+                            stepSize: 1
+
+                        }
+
+                    }
+
+                }
+
+            }
+
+        });
+
+
+
+        /* =====================================================
+           SKILL BREAKDOWN
+           ===================================================== */
+
+        const breakdown =
+            document.getElementById("skillBreakdown");
+
+
+        skillNames.forEach(function (skill, index) {
+
+
+            const current =
+                currentScores[index];
+
+
+            const gap =
+                10 - current;
+
+
+            const percentage =
+                current * 10;
+
+
+            const row =
+                document.createElement("div");
+
+
+            row.className =
+                "skill-row";
+
+
+            row.innerHTML = `
+
+                <div class="skill-header">
+
+                    <span>${skill}</span>
+
+                    <span>
+                        ${current}/10
+                        |
+                        Gap: ${gap}
+                    </span>
+
+                </div>
+
+                <div class="skill-bar">
+
+                    <div
+                        class="skill-progress"
+                        style="width:${percentage}%">
+                    </div>
+
+                </div>
+
+            `;
+
+
+            breakdown.appendChild(row);
+
+        });
+
+
+
+        /* =====================================================
+           RECOMMENDATIONS
+           ===================================================== */
+
+        const recommendations =
+            document.getElementById("recommendations");
+
+
+        skillNames.forEach(function (skill, index) {
+
+
+            const score =
+                currentScores[index];
+
+
+            if (score <= 6) {
+
+
+                let recommendation = "";
+
+
+                if (skill === "Communication") {
+
+                    recommendation =
+                        "Practice speaking, presentations, group discussions, and interview communication.";
+
+                }
+
+
+                else if (
+                    skill === "Data Structures & Algorithms"
+                ) {
+
+                    recommendation =
+                        "Practice arrays, strings, linked lists, stacks, queues, trees, and algorithmic problem solving.";
+
+                }
+
+
+                else if (
+                    skill === "Machine Learning"
+                ) {
+
+                    recommendation =
+                        "Study supervised and unsupervised learning and practice building small ML projects.";
+
+                }
+
+
+                else if (
+                    skill === "SQL & Databases"
+                ) {
+
+                    recommendation =
+                        "Practice SQL queries, joins, subqueries, grouping, normalization, and database design.";
+
+                }
+
+
+                else if (skill === "Python") {
+
+                    recommendation =
+                        "Practice Python programming, functions, data structures, file handling, and small projects.";
+
+                }
+
+
+                else if (
+                    skill === "Data Analysis"
+                ) {
+
+                    recommendation =
+                        "Practice data cleaning, exploratory analysis, visualization, and interpreting datasets.";
+
+                }
+
+
+                else if (skill === "Aptitude") {
+
+                    recommendation =
+                        "Practice quantitative aptitude, logical reasoning, percentages, ratios, and time-based problems.";
+
+                }
+
+
+                else if (
+                    skill === "Problem Solving"
+                ) {
+
+                    recommendation =
+                        "Solve coding and logical problems regularly and focus on breaking large problems into smaller steps.";
+
+                }
+
+
+                else if (
+                    skill === "Interview Skills"
+                ) {
+
+                    recommendation =
+                        "Practice self-introduction, technical questions, behavioral questions, and mock interviews.";
+
+                }
+
+
+                else if (
+                    skill === "Git & GitHub"
+                ) {
+
+                    recommendation =
+                        "Practice repositories, commits, branches, pull requests, and basic Git workflows.";
+
+                }
+
+
+                const card =
+                    document.createElement("div");
+
+
+                card.className =
+                    "recommendation";
+
+
+                card.innerHTML = `
+
+                    <h3>${skill}</h3>
+
+                    <p>${recommendation}</p>
+
+                `;
+
+
+                recommendations.appendChild(card);
+
+            }
+
+        });
+
+
+
+        /* =====================================================
+           NO RECOMMENDATIONS
+           ===================================================== */
+
+        if (
+            recommendations.children.length === 0
+        ) {
+
+            recommendations.innerHTML = `
+
+                <div class="recommendation">
+
+                    <h3>Great Progress!</h3>
+
+                    <p>
+                        Your current skill ratings are strong.
+                        Continue practicing consistently to maintain your progress.
+                    </p>
+
+                </div>
+
+            `;
+
+        }
+
+
+
+        /* =====================================================
+           PDF DOWNLOAD BUTTON
+           ===================================================== */
+
+        document
+            .getElementById("downloadPdfButton")
+            .addEventListener(
+                "click",
+                downloadReport
+            );
+
+
+
+        /* =====================================================
+           DOWNLOAD PDF REPORT
+           ===================================================== */
+
+        function downloadReport() {
+
+
+            try {
+
+
+                /*
+                 * Check whether jsPDF loaded correctly.
+                 */
+
+                if (
+                    !window.jspdf ||
+                    !window.jspdf.jsPDF
+                ) {
+
+                    alert(
+                        "PDF library could not be loaded. Please check your internet connection and refresh the page."
+                    );
+
+                    return;
+
+                }
+
+
+                /*
+                 * Get jsPDF from the browser global.
+                 */
+
+                const { jsPDF } =
+                    window.jspdf;
+
+
+                /*
+                 * Create PDF document.
+                 */
+
+                const doc =
+                    new jsPDF();
+
+
+
+                /* ---------------------------------------------
+                   TITLE
+                   --------------------------------------------- */
+
+                doc.setFontSize(24);
+
+                doc.setTextColor(
+                    11,
+                    61,
+                    145
+                );
+
+                doc.text(
+                    "SkillNova",
+                    20,
+                    25
+                );
+
+
+                doc.setFontSize(18);
+
+                doc.setTextColor(
+                    0,
+                    0,
+                    0
+                );
+
+                doc.text(
+                    "Student Skill Analysis Report",
+                    20,
+                    38
+                );
+
+
+
+                /* ---------------------------------------------
+                   SUMMARY
+                   --------------------------------------------- */
+
+                doc.setFontSize(13);
+
+
+                doc.text(
+                    "Overall Skill Score: " +
+                    overallPercentage +
+                    "%",
+                    20,
+                    55
+                );
+
+
+                doc.text(
+                    "Strongest Skill: " +
+                    strongestSkill,
+                    20,
+                    65
+                );
+
+
+                doc.text(
+                    "Priority Skill Gap: " +
+                    prioritySkill,
+                    20,
+                    75
+                );
+
+
+
+                /* ---------------------------------------------
+                   SKILL BREAKDOWN
+                   --------------------------------------------- */
+
+                doc.setFontSize(16);
+
+                doc.setTextColor(
+                    11,
+                    61,
+                    145
+                );
+
+                doc.text(
+                    "Skill Breakdown",
+                    20,
+                    92
+                );
+
+
+                let y = 105;
+
+
+                doc.setFontSize(11);
+
+                doc.setTextColor(
+                    0,
+                    0,
+                    0
+                );
+
+
+                skillNames.forEach(
+                    function (skill, index) {
+
+
+                        const current =
+                            currentScores[index];
+
+
+                        const gap =
+                            10 - current;
+
+
+                        doc.text(
+                            skill,
+                            20,
+                            y
+                        );
+
+
+                        doc.text(
+                            "Current: " +
+                            current +
+                            "/10",
+                            105,
+                            y
+                        );
+
+
+                        doc.text(
+                            "Gap: " +
+                            gap,
+                            155,
+                            y
+                        );
+
+
+                        y += 9;
+
+
+                        /*
+                         * Add another page when needed.
+                         */
+
+                        if (y > 275) {
+
+                            doc.addPage();
+
+                            y = 20;
+
+                        }
+
+                    }
+                );
+
+
+
+                /* ---------------------------------------------
+                   RECOMMENDATIONS
+                   --------------------------------------------- */
+
+                y += 10;
+
+
+                if (y > 260) {
+
+                    doc.addPage();
+
+                    y = 20;
+
+                }
+
+
+                doc.setFontSize(16);
+
+                doc.setTextColor(
+                    11,
+                    61,
+                    145
+                );
+
+                doc.text(
+                    "Recommendations",
+                    20,
+                    y
+                );
+
+
+                y += 12;
+
+
+                doc.setFontSize(10);
+
+                doc.setTextColor(
+                    0,
+                    0,
+                    0
+                );
+
+
+                skillNames.forEach(
+                    function (skill, index) {
+
+
+                        const score =
+                            currentScores[index];
+
+
+                        if (score <= 6) {
+
+
+                            const recommendation =
+                                getRecommendation(skill);
+
+
+                            const lines =
+                                doc.splitTextToSize(
+                                    skill +
+                                    ": " +
+                                    recommendation,
+                                    170
+                                );
+
+
+                            doc.text(
+                                lines,
+                                20,
+                                y
+                            );
+
+
+                            y +=
+                                (lines.length * 5) +
+                                5;
+
+
+                            if (y > 275) {
+
+                                doc.addPage();
+
+                                y = 20;
+
+                            }
+
+                        }
+
+                    }
+                );
+
+
+
+                /* ---------------------------------------------
+                   FOOTER
+                   --------------------------------------------- */
+
+                doc.setFontSize(9);
+
+                doc.setTextColor(
+                    100,
+                    100,
+                    100
+                );
+
+                doc.text(
+                    "Generated by SkillNova",
+                    20,
+                    290
+                );
+
+
+
+                /* ---------------------------------------------
+                   DOWNLOAD
+                   --------------------------------------------- */
+
+                doc.save(
+                    "SkillNova_Skill_Report.pdf"
+                );
+
+
+            }
+
+            catch (error) {
+
+                console.error(
+                    "PDF generation error:",
+                    error
+                );
+
+                alert(
+                    "Unable to generate the PDF. Please refresh the page and try again."
+                );
+
+            }
+
+        }
+
+
+
+        /* =====================================================
+           RECOMMENDATION HELPER
+           ===================================================== */
+
+        function getRecommendation(skill) {
+
+
+            if (skill === "Communication") {
+
+                return "Practice speaking, presentations, group discussions, and interview communication.";
+
+            }
+
+
+            if (
+                skill ===
+                "Data Structures & Algorithms"
+            ) {
+
+                return "Practice arrays, strings, linked lists, stacks, queues, trees, and algorithmic problem solving.";
+
+            }
+
+
+            if (
+                skill === "Machine Learning"
+            ) {
+
+                return "Study supervised and unsupervised learning and practice building small ML projects.";
+
+            }
+
+
+            if (
+                skill === "SQL & Databases"
+            ) {
+
+                return "Practice SQL queries, joins, subqueries, grouping, normalization, and database design.";
+
+            }
+
+
+            if (skill === "Python") {
+
+                return "Practice Python programming, functions, data structures, file handling, and small projects.";
+
+            }
+
+
+            if (
+                skill === "Data Analysis"
+            ) {
+
+                return "Practice data cleaning, exploratory analysis, visualization, and interpreting datasets.";
+
+            }
+
+
+            if (skill === "Aptitude") {
+
+                return "Practice quantitative aptitude, logical reasoning, percentages, ratios, and time-based problems.";
+
+            }
+
+
+            if (
+                skill === "Problem Solving"
+            ) {
+
+                return "Solve coding and logical problems regularly and focus on breaking large problems into smaller steps.";
+
+            }
+
+
+            if (
+                skill === "Interview Skills"
+            ) {
+
+                return "Practice self-introduction, technical questions, behavioral questions, and mock interviews.";
+
+            }
+
+
+            if (
+                skill === "Git & GitHub"
+            ) {
+
+                return "Practice repositories, commits, branches, pull requests, and basic Git workflows.";
+
+            }
+
+
+            return "Continue practicing this skill regularly.";
+
+        }
+
+
+    </script>
+
+
+</body>
+
+</html>
+```
